@@ -1,15 +1,5 @@
-# Copyright (C) Viktor Szakats. See LICENSE.md
-# SPDX-License-Identifier: MIT
----
-# https://docs.github.com/actions/learn-github-actions
 name: daily
-on:
-  schedule:
-    # https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows#schedule
-    - cron: '29 20 * * *'
-
 permissions: {}
-
 env:
   CW_MAP: '1'
   CW_JOBS: '3'
@@ -17,176 +7,132 @@ env:
   CW_PKG_FLATTEN: '1'
   DO_NOT_TRACK: '1'
   DOCKER_CONTENT_TRUST: '1'
-
 jobs:
   linux-glibc:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - name: 'build'
-        run: |
-          export CW_CONFIG='dev-linux'
-          export CW_REVISION="$(TZ=UTC date +'%Y%m%d')"
-          DOCKER_IMAGE='debian:bookworm-slim'
-          export CW_CCSUFFIX='-15'
-          export CW_GCCSUFFIX='-12'
-          docker trust inspect --pretty "${DOCKER_IMAGE}"
-          time docker pull "${DOCKER_IMAGE}"
-          docker images --digests
-          time docker run --volume "$(pwd):$(pwd)" --workdir "$(pwd)" \
-            --env-file <(env | grep -a -E \
-              '^(CW_|GITHUB_|DO_NOT_TRACK)') \
-            "${DOCKER_IMAGE}" \
-            sh -c ./_ci-linux-debian.sh
+    - uses: actions/checkout@v4
+    - name: build
+      run: "export CW_CONFIG='dev-linux'\nexport CW_REVISION=\"$(TZ=UTC date +'%Y%m%d')\"\nDOCKER_IMAGE='debian:bookworm-slim'\nexport CW_CCSUFFIX='-15'\nexport CW_GCCSUFFIX='-12'\ndocker trust inspect --pretty \"${DOCKER_IMAGE}\"\ntime docker pull \"${DOCKER_IMAGE}\"\ndocker images --digests\ntime docker run --volume \"$(pwd):$(pwd)\" --workdir \"$(pwd)\" \\\n  --env-file <(env | grep -a -E \\\n    '^(CW_|GITHUB_|DO_NOT_TRACK)') \\\n  \"${DOCKER_IMAGE}\" \\\n  sh -c ./_ci-linux-debian.sh\n"
+    - name: list dependencies
+      run: cat urls.txt
+    - uses: actions/upload-artifact@v4
+      with:
+        name: curl-linux-glibc-daily-tool
+        retention-days: 42
+        path: curl-*-*-*/curl*
+    - uses: actions/upload-artifact@v4
+      with:
+        name: curl-linux-glibc-daily
+        retention-days: 42
+        path: '*-*-linux*.*
 
-      - name: 'list dependencies'
-        run: cat urls.txt
-      - uses: actions/upload-artifact@v4
-        with:
-          name: 'curl-linux-glibc-daily-tool'
-          retention-days: 42
-          path: curl-*-*-*/curl*
-      - uses: actions/upload-artifact@v4
-        with:
-          name: 'curl-linux-glibc-daily'
-          retention-days: 42
-          path: |
-            *-*-linux*.*
-            urls.txt
+          urls.txt
 
+          '
   linux-musl:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - name: 'build'
-        run: |
-          export CW_CONFIG='dev-linux-musl'
-          export CW_REVISION="$(TZ=UTC date +'%Y%m%d')"
-          . ./_versions.sh
-          docker trust inspect --pretty "${DOCKER_IMAGE}"
-          time docker pull "${DOCKER_IMAGE}"
-          docker images --digests
-          time docker run --volume "$(pwd):$(pwd)" --workdir "$(pwd)" \
-            --env-file <(env | grep -a -E \
-              '^(CW_|GITHUB_|DO_NOT_TRACK)') \
-            "${DOCKER_IMAGE}" \
-            sh -c ./_ci-linux-debian.sh
+    - uses: actions/checkout@v4
+    - name: build
+      run: "export CW_CONFIG='dev-linux-musl'\nexport CW_REVISION=\"$(TZ=UTC date +'%Y%m%d')\"\n. ./_versions.sh\ndocker trust inspect --pretty \"${DOCKER_IMAGE}\"\ntime docker pull \"${DOCKER_IMAGE}\"\ndocker images --digests\ntime docker run --volume \"$(pwd):$(pwd)\" --workdir \"$(pwd)\" \\\n  --env-file <(env | grep -a -E \\\n    '^(CW_|GITHUB_|DO_NOT_TRACK)') \\\n  \"${DOCKER_IMAGE}\" \\\n  sh -c ./_ci-linux-debian.sh\n"
+    - name: list dependencies
+      run: cat urls.txt
+    - uses: actions/upload-artifact@v4
+      with:
+        name: curl-linux-musl-daily-tool
+        retention-days: 42
+        path: curl-*-*-*/curl*
+    - uses: actions/upload-artifact@v4
+      with:
+        name: curl-linux-musl-daily
+        retention-days: 42
+        path: '*-*-linux*.*
 
-      - name: 'list dependencies'
-        run: cat urls.txt
-      - uses: actions/upload-artifact@v4
-        with:
-          name: 'curl-linux-musl-daily-tool'
-          retention-days: 42
-          path: curl-*-*-*/curl*
-      - uses: actions/upload-artifact@v4
-        with:
-          name: 'curl-linux-musl-daily'
-          retention-days: 42
-          path: |
-            *-*-linux*.*
-            urls.txt
+          urls.txt
 
+          '
   linux-musl-riscv64:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - name: 'build'
-        run: |
-          export CW_CONFIG='dev-linux-musl-r64'
-          export CW_REVISION="$(TZ=UTC date +'%Y%m%d')"
-          DOCKER_IMAGE='debian:sid-slim'
-          export CW_CCSUFFIX='-17'
-          export CW_GCCSUFFIX='-13'
-          docker trust inspect --pretty "${DOCKER_IMAGE}"
-          time docker pull "${DOCKER_IMAGE}"
-          docker images --digests
-          time docker run --volume "$(pwd):$(pwd)" --workdir "$(pwd)" \
-            --env-file <(env | grep -a -E \
-              '^(CW_|GITHUB_|DO_NOT_TRACK)') \
-            "${DOCKER_IMAGE}" \
-            sh -c ./_ci-linux-debian.sh
+    - uses: actions/checkout@v4
+    - name: build
+      run: "export CW_CONFIG='dev-linux-musl-r64'\nexport CW_REVISION=\"$(TZ=UTC date +'%Y%m%d')\"\nDOCKER_IMAGE='debian:sid-slim'\nexport CW_CCSUFFIX='-17'\nexport CW_GCCSUFFIX='-13'\ndocker trust inspect --pretty \"${DOCKER_IMAGE}\"\ntime docker pull \"${DOCKER_IMAGE}\"\ndocker images --digests\ntime docker run --volume \"$(pwd):$(pwd)\" --workdir \"$(pwd)\" \\\n  --env-file <(env | grep -a -E \\\n    '^(CW_|GITHUB_|DO_NOT_TRACK)') \\\n  \"${DOCKER_IMAGE}\" \\\n  sh -c ./_ci-linux-debian.sh\n"
+    - name: list dependencies
+      run: cat urls.txt
+    - uses: actions/upload-artifact@v4
+      with:
+        name: curl-linux-musl-riscv64-daily-tool
+        retention-days: 42
+        path: curl-*-*-*/curl*
+    - uses: actions/upload-artifact@v4
+      with:
+        name: curl-linux-musl-riscv64-daily
+        retention-days: 42
+        path: '*-*-linux*.*
 
-      - name: 'list dependencies'
-        run: cat urls.txt
-      - uses: actions/upload-artifact@v4
-        with:
-          name: 'curl-linux-musl-riscv64-daily-tool'
-          retention-days: 42
-          path: curl-*-*-*/curl*
-      - uses: actions/upload-artifact@v4
-        with:
-          name: 'curl-linux-musl-riscv64-daily'
-          retention-days: 42
-          path: |
-            *-*-linux*.*
-            urls.txt
+          urls.txt
 
+          '
   mac:
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - name: 'build'
-        run: |
-          export CW_CONFIG='dev-mac-macuni'
-          export CW_REVISION="$(TZ=UTC date +'%Y%m%d')"
-          sh -c ./_ci-mac-homebrew.sh
+    - uses: actions/checkout@v4
+    - name: build
+      run: 'export CW_CONFIG=''dev-mac-macuni''
 
-      - name: 'list dependencies'
-        run: cat urls.txt
-      - uses: actions/upload-artifact@v4
-        with:
-          name: 'curl-macos-universal-daily-tool'
-          retention-days: 42
-          path: curl-*-*-*/curl*
-      - uses: actions/upload-artifact@v4
-        with:
-          name: 'curl-macos-universal-daily'
-          retention-days: 42
-          path: |
-            *-*-macos*.*
-            urls.txt
+        export CW_REVISION="$(TZ=UTC date +''%Y%m%d'')"
 
+        sh -c ./_ci-mac-homebrew.sh
+
+        '
+    - name: list dependencies
+      run: cat urls.txt
+    - uses: actions/upload-artifact@v4
+      with:
+        name: curl-macos-universal-daily-tool
+        retention-days: 42
+        path: curl-*-*-*/curl*
+    - uses: actions/upload-artifact@v4
+      with:
+        name: curl-macos-universal-daily
+        retention-days: 42
+        path: '*-*-macos*.*
+
+          urls.txt
+
+          '
   win:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 8
-      - name: 'build'
-        env:
-          CW_LLVM_MINGW_DL: '1'
-          CW_LLVM_MINGW_ONLY: '0'
-        run: |
-          export CW_CONFIG='dev-win'
-          export CW_REVISION="$(TZ=UTC date +'%Y%m%d')"
-          . ./_versions.sh
-          docker trust inspect --pretty "${DOCKER_IMAGE}"
-          time docker pull "${DOCKER_IMAGE}"
-          docker images --digests
-          time docker run --volume "$(pwd):$(pwd)" --workdir "$(pwd)" \
-            --env-file <(env | grep -a -E \
-              '^(CW_|GITHUB_|DO_NOT_TRACK)') \
-            "${DOCKER_IMAGE}" \
-            sh -c ./_ci-linux-debian.sh
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 8
+    - name: build
+      env:
+        CW_LLVM_MINGW_DL: '1'
+        CW_LLVM_MINGW_ONLY: '0'
+      run: "export CW_CONFIG='dev-win'\nexport CW_REVISION=\"$(TZ=UTC date +'%Y%m%d')\"\n. ./_versions.sh\ndocker trust inspect --pretty \"${DOCKER_IMAGE}\"\ntime docker pull \"${DOCKER_IMAGE}\"\ndocker images --digests\ntime docker run --volume \"$(pwd):$(pwd)\" --workdir \"$(pwd)\" \\\n  --env-file <(env | grep -a -E \\\n    '^(CW_|GITHUB_|DO_NOT_TRACK)') \\\n  \"${DOCKER_IMAGE}\" \\\n  sh -c ./_ci-linux-debian.sh\n"
+    - name: list dependencies
+      run: cat urls.txt
+    - uses: actions/upload-artifact@v4
+      with:
+        name: curl-windows-daily-tool
+        retention-days: 42
+        path: curl-*-*-*/curl*
+    - uses: actions/upload-artifact@v4
+      with:
+        name: curl-windows-daily
+        retention-days: 42
+        path: '*-*-mingw*.*
 
-      - name: 'list dependencies'
-        run: cat urls.txt
-      # https://github.com/actions/upload-artifact
-      - uses: actions/upload-artifact@v4
-        with:
-          name: 'curl-windows-daily-tool'
-          retention-days: 42
-          path: curl-*-*-*/curl*
-      - uses: actions/upload-artifact@v4
-        with:
-          name: 'curl-windows-daily'
-          retention-days: 42
-          path: |
-            *-*-mingw*.*
-            urls.txt
+          urls.txt
+
+          '
+'on':
+  workflow_dispatch: null
